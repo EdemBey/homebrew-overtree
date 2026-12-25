@@ -21,12 +21,13 @@ jobs:
           set -euo pipefail
           release=$(gh api repos/EdemBey/overtree/releases/latest)
           v=$(jq -r '.tag_name | ltrimstr("v")' <<< "$release")
-          sha() { jq -er --arg n "overtree_${v}_$1.dmg" '.assets[] | select(.name == $n).digest | ltrimstr("sha256:")' <<< "$release"; }
-          arm=$(sha aarch64)
-          intel=$(sha x64)
-          # these go into Ruby code that runs on users' machines: nothing but a version and two hashes
-          [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $arm =~ ^[0-9a-f]{64}$ && $intel =~ ^[0-9a-f]{64}$ ]]
-          sed -i.bak -E "s/^(  version )\"[^\"]*\"/\1\"$v\"/; s/(arm: +)\"[0-9a-f]{64}\"/\1\"$arm\"/; s/(intel: +)\"[0-9a-f]{64}\"/\1\"$intel\"/" Casks/overtree.rb
+          sha() { jq -er --arg n "overtree_${v}_$1" '.assets[] | select(.name == $n).digest | ltrimstr("sha256:")' <<< "$release"; }
+          arm=$(sha aarch64.dmg)
+          intel=$(sha x64.dmg)
+          linux=$(sha amd64.AppImage)
+          # these go into Ruby code that runs on users' machines: nothing but a version and three hashes
+          [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $arm =~ ^[0-9a-f]{64}$ && $intel =~ ^[0-9a-f]{64}$ && $linux =~ ^[0-9a-f]{64}$ ]]
+          sed -i.bak -E "s/^(  version )\"[^\"]*\"/\1\"$v\"/; s/(arm: +)\"[0-9a-f]{64}\"/\1\"$arm\"/; s/(intel: +)\"[0-9a-f]{64}\"/\1\"$intel\"/; s/(x86_64_linux: +)\"[0-9a-f]{64}\"/\1\"$linux\"/" Casks/overtree.rb
           rm Casks/overtree.rb.bak
           if git diff --quiet; then echo "already at $v"; exit 0; fi
           git config user.name "github-actions[bot]"
