@@ -21,16 +21,18 @@ jobs:
           set -euo pipefail
           release=$(gh api repos/EdemBey/overtree/releases/latest)
           v=$(jq -r '.tag_name | ltrimstr("v")' <<< "$release")
-          sha() { jq -er --arg n "overtree_${v}_$1" '.assets[] | select(.name == $n).digest | ltrimstr("sha256:")' <<< "$release"; }
-          arm=$(sha aarch64.dmg)
-          intel=$(sha x64.dmg)
-          linux=$(sha amd64.AppImage)
+          # the macOS files and the app are called OverTree after 0.1.5; the Linux ones stay overtree
+          mac=$(jq -r --arg n "OverTree_${v}_aarch64.dmg" 'if any(.assets[]; .name == $n) then "OverTree" else "overtree" end' <<< "$release")
+          sha() { jq -er --arg n "$1" '.assets[] | select(.name == $n).digest | ltrimstr("sha256:")' <<< "$release"; }
+          arm=$(sha "${mac}_${v}_aarch64.dmg")
+          intel=$(sha "${mac}_${v}_x64.dmg")
+          linux=$(sha "overtree_${v}_amd64.AppImage")
           # these go into Ruby code that runs on users' machines: nothing but a version and three hashes
           [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $arm =~ ^[0-9a-f]{64}$ && $intel =~ ^[0-9a-f]{64}$ && $linux =~ ^[0-9a-f]{64}$ ]]
-          sed -i.bak -E "s/^(  version )\"[^\"]*\"/\1\"$v\"/; s/(arm: +)\"[0-9a-f]{64}\"/\1\"$arm\"/; s/(intel: +)\"[0-9a-f]{64}\"/\1\"$intel\"/; s/(x86_64_linux: +)\"[0-9a-f]{64}\"/\1\"$linux\"/" Casks/overtree.rb
+          sed -i.bak -E "s/^(  version )\"[^\"]*\"/\1\"$v\"/; s/(arm: +)\"[0-9a-f]{64}\"/\1\"$arm\"/; s/(intel: +)\"[0-9a-f]{64}\"/\1\"$intel\"/; s/(x86_64_linux: +)\"[0-9a-f]{64}\"/\1\"$linux\"/; s/[Oo]ver[Tt]ree(_#\{version\}_#\{arch\}\.dmg)/$mac\1/; s/^( +app )\"[^\"]*\"/\1\"$mac.app\"/; s/^(  name )\"[^\"]*\"/\1\"$mac\"/; s/^( +)[Oo]ver[Tt]ree( is not notarized)/\1$mac\2/" Casks/overtree.rb
           rm Casks/overtree.rb.bak
           if git diff --quiet; then echo "already at $v"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "overtree $v"
+          git commit -am "$mac $v"
           git push
