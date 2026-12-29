@@ -1,15 +1,15 @@
 cask "overtree" do
   arch arm: "aarch64", intel: "x64"
 
-  version "0.1.5"
-  sha256 arm:          "729633d42346d5f170a77506ff798fd78ffdff36a16f26c1ca838d21a59c5624",
-         intel:        "ae4637dc112f2fbc901d46d7b74434f6b140ff8c65d7a30fc29fe2f11158b26d",
-         x86_64_linux: "a629e151723bdb51222423ee8d6d9901364988e0a06e2d8b65bf1358743902c9"
+  version "0.2.1"
+  sha256 arm:          "6c1b2b5305044d1cb768ad91efece6b518b3c709e72a7534538545d2efc08645",
+         intel:        "5a5a88e950da2e47143572844aed339322696bca651a79bc88cb28d7ad515290",
+         x86_64_linux: "b44da3bd0724d95d40b06d45e8482b1894a1177dc5d1ef5d33a2c49670166098"
 
   on_macos do
-    url "https://github.com/EdemBey/overtree/releases/download/v#{version}/overtree_#{version}_#{arch}.dmg"
+    url "https://github.com/EdemBey/overtree/releases/download/v#{version}/OverTree_#{version}_#{arch}.dmg"
 
-    app "overtree.app"
+    app "OverTree.app"
 
     zap trash: [
       "~/Library/Application Support/dev.overtree.overtree",
@@ -20,7 +20,7 @@ cask "overtree" do
     ]
 
     caveats <<~EOS
-      overtree is not notarized by Apple, so macOS blocks the first start.
+      OverTree is not notarized by Apple, so macOS blocks the first start.
       Open it once, then allow it in System Settings > Privacy & Security > Open Anyway.
 
       It needs a TeX distribution with latexmk, for example:
@@ -40,7 +40,7 @@ cask "overtree" do
     EOS
   end
 
-  name "overtree"
+  name "OverTree"
   desc "Edit, build, compare and sync Overleaf and git LaTeX projects locally"
   homepage "https://edembey.github.io/overtree/"
 end
