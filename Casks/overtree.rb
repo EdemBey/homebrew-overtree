@@ -1,10 +1,10 @@
 cask "overtree" do
   arch arm: "aarch64", intel: "x64"
 
-  version "0.2.2"
-  sha256 arm:          "d066389d96d0cda4b670c162fd0d44217be71b5bb12bea291953a8180645db68",
-         intel:        "d5187357c02fdf4d903dab5053f2c6c671a7f700aeeadfd422925bcbe4cb985f",
-         x86_64_linux: "e32d97800cf4403100a3700539fd08768d05a02870a1d23cb2ba46fbbe58ecbe"
+  version "0.2.3"
+  sha256 arm:          "0121e5e0a0fc0c7e0c4274637c52fe39132ef2e3bc9ad078bf1719f0f500e7e9",
+         intel:        "f479028588c45360044f2fb756f48b1a14fd1fa997e7bbc3d1cf25534671fa2d",
+         x86_64_linux: "b45276c52b94c48b3f454a33c98f9f4411693eff1799e0c87ec168a2ad659ac8"
 
   on_macos do
     url "https://github.com/EdemBey/overtree/releases/download/v#{version}/OverTree_#{version}_#{arch}.dmg"
